@@ -1,1 +1,46 @@
-So basically Vue is just a framework
+Framework vs library: A framework follows "inversion of control" — the framework calls your code, rather than you calling the framework's functions on demand like 
+with a library. So it's less "the framework decides what file should be executed" and more "the framework owns the control flow and structure; your code plugs into it." 
+Vue is a framework in this sense, and Vite is separate — it's the build tool, not part of what makes Vue a framework.
+
+Can we run Vue without Vite? Yes. Vue itself doesn't require Vite — you can use webpack, the older Vue CLI, or other bundlers. 
+Vite is just the currently recommended/default build tool for Vue projects because it's fast.
+
+Why do we need a build tool at all? Correct as you had it — before build tools, Vue could be loaded via CDN and used directly in a <script> tag in HTML. 
+That works for small demos but becomes unmaintainable at scale. The core reason we need a build step: the browser only understands HTML, CSS, and plain JavaScript. 
+It has no idea what a .vue file is (a Single File Component mixing template, script, and style). The build tool compiles/transpiles these into plain JS the browser can run.
+On top of that, build tools give you bundling, minification, tree-shaking, and dev conveniences like Hot Module Reload (HMR) so you don't reload the whole page on every save. 
+Same reasoning applies to React (JSX also needs transpiling).
+
+What is the build tool config file (vite.config.ts)? If it's missing, Vite runs with sensible defaults. But you usually need it to tell Vite what plugins to use 
+— e.g., @vitejs/plugin-vue so Vite knows to handle .vue files, or the React plugin for JSX. This config file itself is just a TypeScript file, 
+and it runs in a Node.js environment (not the browser) at build/dev time — separate from your actual application code, which runs in the browser. 
+Because vite.config.ts runs in Node, if you use Node APIs in it (like path or process), TypeScript needs to know that this file is Node context, not browser context 
+— that's what tsconfig.node.json is for.
+
+What is tsconfig.json? In a typical Vite + Vue + TS scaffold, tsconfig.json doesn't do the actual type-checking itself — it's a root file that just references 
+two other configs via a "references" field: tsconfig.app.json and tsconfig.node.json. This is TypeScript's "project references" feature, 
+letting you split type-checking into separate contexts with different rules. It's not strictly required to have this split (you could use one flat config), 
+but it's recommended because your app code and your build config code run in genuinely different environments.
+
+What are tsconfig.app.json and tsconfig.node.json? Exactly — different environments. tsconfig.app.json governs your actual application source (src/), 
+which runs in the browser, so it includes DOM types. tsconfig.node.json governs Node-context files like vite.config.ts, so it includes Node types instead of DOM types.
+That's why a config file can safely use Node APIs like path without TypeScript complaining — it's being checked against the Node config, not the app config.
+
+Why can't we have a single config? We can but we are executing in 2 separate environments, for each environment we need to have the config based on the execution environment
+
+Now let's come to Vue, Vue's core idea is the Single File Component (SFC) — a .vue file scaffolds HTML (template), CSS (style), and JS (script) 
+into one self-contained unit that represents a single UI piece. Instead of separating a page into a .html, .css, and .js file the way we did in the old CDN/vanilla 
+approach, Vue lets us colocate all three concerns for one component in a single file, and we design our application as a tree of these components composed together.
+
+While using CDN, we need to return ref value, but in application just we need to add setup keyword in the script tag
+What is setup function - When an component renders it executes it first whatever inside it
+
+Layout Components - Header, Main, Footer
+
+scoped keyword - These styles will be applied only to this particular component
+
+Whar is @ alias? To use this we need to config in the vite config file to tell from which folder I'm gonnna traverse and import the components Eg ./src
+
+Reactivity - When a particular variable is reactive, vue watches it and then updates the DOM.
+
+Vue shorthand and v-bind
